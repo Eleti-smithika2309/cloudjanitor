@@ -111,7 +111,7 @@ npm run build
 - **Resources List:**
   ![Resources](screenshots/resources.png)
 - **Email Reminder Output (tested via Ethereal SMTP):**
-  ![Email Reminder Output](docs/screenshots/email-reminder.png)
+  ![Email Reminder Output](screenshots/email-reminder.png)
 
 ## AI development experience: how I used Code0
 
