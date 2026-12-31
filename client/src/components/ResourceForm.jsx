@@ -4,9 +4,11 @@ import { validateResource } from "../utils/calculations.js";
 const TYPES = ["Server", "Database", "Storage", "Other"];
 
 export default function ResourceForm({ initial, onSave, onClose }) {
+  const requireOwnerEmail = !initial || Boolean(initial.ownerEmail);
   const [form, setForm] = useState({
     name: initial?.name ?? "",
     owner: initial?.owner ?? "",
+    ownerEmail: initial?.ownerEmail ?? "",
     type: initial?.type ?? "Server",
     dailyCost: initial?.dailyCost ?? "",
     expiresOn: initial?.expiresOn
@@ -28,7 +30,7 @@ export default function ResourceForm({ initial, onSave, onClose }) {
     e.preventDefault();
     setServerError(null);
 
-    const result = validateResource(form);
+    const result = validateResource(form, { requireOwnerEmail });
     if (!result.valid) {
       setErrors(result.errors);
       return;
@@ -39,6 +41,7 @@ export default function ResourceForm({ initial, onSave, onClose }) {
       const payload = {
         name: form.name.trim(),
         owner: form.owner.trim(),
+        ownerEmail: form.ownerEmail.trim(),
         type: form.type,
         dailyCost: Number(form.dailyCost),
         expiresOn: form.expiresOn,
@@ -90,6 +93,18 @@ export default function ResourceForm({ initial, onSave, onClose }) {
                 required
               />
               {errors.owner && <span className="field-error">{errors.owner}</span>}
+            </div>
+            <div className="field">
+              <label>Owner Email</label>
+              <input
+                name="ownerEmail"
+                type="email"
+                value={form.ownerEmail}
+                onChange={handleChange}
+                placeholder="e.g. alice@example.com"
+                required={requireOwnerEmail}
+              />
+              {errors.ownerEmail && <span className="field-error">{errors.ownerEmail}</span>}
             </div>
             <div className="field">
               <label>Type</label>

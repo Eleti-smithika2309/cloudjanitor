@@ -73,7 +73,15 @@ export async function updateResource(req, res) {
       return res.status(400).json({ error: "Invalid resource id." });
     }
 
-    const result = validateResource(req.body, true);
+    const existing = await Resource.findById(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ error: "Resource not found." });
+    }
+
+    const result = validateResource(req.body, {
+      isUpdate: true,
+      requireOwnerEmail: Boolean(existing.ownerEmail),
+    });
     if (result.error) {
       return res.status(400).json({ error: "Validation failed.", fields: result.error });
     }
@@ -82,10 +90,6 @@ export async function updateResource(req, res) {
       new: true,
       runValidators: true,
     });
-
-    if (!resource) {
-      return res.status(404).json({ error: "Resource not found." });
-    }
 
     return res.json(resource);
   } catch (err) {

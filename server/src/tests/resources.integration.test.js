@@ -68,6 +68,7 @@ const future = new Date(Date.now() + 86400000 * 10).toISOString(); // 10 days fr
 const resourcePayload = (overrides = {}) => ({
   name: "Web Server 01",
   owner: "Alice",
+  ownerEmail: "alice@example.com",
   type: "Server",
   dailyCost: 100,
   expiresOn: past,
@@ -241,5 +242,49 @@ describe("API workflows", () => {
     const fakeId = new mongoose.Types.ObjectId().toString();
     const { status } = await del(`/api/resources/${fakeId}`);
     expect(status).toBe(404);
+  });
+
+  it("POST rejects missing or invalid ownerEmail", async () => {
+    const missing = await post("/api/resources", resourcePayload({ ownerEmail: "" }));
+    expect(missing.status).toBe(400);
+    expect(missing.body.fields.ownerEmail).toBeDefined();
+
+    const invalid = await post("/api/resources", resourcePayload({ ownerEmail: "bad-email" }));
+    expect(invalid.status).toBe(400);
+    expect(invalid.body.fields.ownerEmail).toBeDefined();
+  });
+
+  it("existing records without ownerEmail still load and can be edited", async () => {
+    const legacy = await Resource.create({
+      name: "Legacy VM",
+      owner: "LegacyOwner",
+      type: "Server",
+      dailyCost: 50,
+      expiresOn: future,
+    });
+
+    const list = await get("/api/resources");
+    expect(list.status).toBe(200);
+    expect(list.body.items.some((i) => i._id === legacy._id.toString())).toBe(true);
+
+    const updated = await put(`/api/resources/${legacy._id}`, {
+      name: "Legacy VM Updated",
+      owner: "LegacyOwner",
+      type: "Server",
+      dailyCost: 75,
+      expiresOn: future,
+    });
+    expect(updated.status).toBe(200);
+    expect(updated.body.name).toBe("Legacy VM Updated");
+    expect(updated.body.dailyCost).toBe(75);
+  });
+
+  it("client cannot set lastReminderAt directly", async () => {
+    const created = await post(
+      "/api/resources",
+      resourcePayload({ lastReminderAt: new Date().toISOString() })
+    );
+    expect(created.status).toBe(201);
+    expect(created.body.lastReminderAt).toBeNull();
   });
 });

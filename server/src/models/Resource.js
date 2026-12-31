@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { computeDaysOverdue, computeState, computeWaste } from "../services/calculations.js";
+import { computeDaysOverdue, computeState, computeWaste, EMAIL_REGEX } from "../services/calculations.js";
 
 const VALID_TYPES = ["Server", "Database", "Storage", "Other"];
 
@@ -16,6 +16,16 @@ const resourceSchema = new mongoose.Schema(
       required: [true, "Owner is required."],
       trim: true,
       maxlength: [60, "Owner must be at most 60 characters."],
+    },
+    ownerEmail: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: "",
+      validate: {
+        validator: (v) => !v || EMAIL_REGEX.test(v),
+        message: "A valid owner email is required.",
+      },
     },
     type: {
       type: String,
@@ -35,6 +45,10 @@ const resourceSchema = new mongoose.Schema(
       required: [true, "Expiry date is required."],
     },
     removedAt: {
+      type: Date,
+      default: null,
+    },
+    lastReminderAt: {
       type: Date,
       default: null,
     },

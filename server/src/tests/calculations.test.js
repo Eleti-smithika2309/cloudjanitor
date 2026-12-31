@@ -71,6 +71,7 @@ describe("validateResource", () => {
   const base = {
     name: "Web Server",
     owner: "Alice",
+    ownerEmail: "alice@example.com",
     type: "Server",
     dailyCost: 100,
     expiresOn: "2025-12-31",
@@ -136,5 +137,25 @@ describe("validateResource", () => {
     expect(result.error).toBeUndefined();
     expect(result.data.name).toBe("Web Server");
     expect(result.data.owner).toBe("Alice");
+  });
+
+  it("rejects missing ownerEmail on create", () => {
+    const result = validateResource({ ...base, ownerEmail: "" });
+    expect(result.error).toBeDefined();
+    expect(result.error.ownerEmail).toBe("Owner email is required.");
+  });
+
+  it("rejects invalid ownerEmail", () => {
+    const result = validateResource({ ...base, ownerEmail: "not-an-email" });
+    expect(result.error).toBeDefined();
+    expect(result.error.ownerEmail).toBe("A valid owner email is required.");
+  });
+
+  it("allows empty ownerEmail when requireOwnerEmail is false", () => {
+    const result = validateResource(
+      { ...base, ownerEmail: "" },
+      { isUpdate: true, requireOwnerEmail: false }
+    );
+    expect(result.error).toBeUndefined();
   });
 });

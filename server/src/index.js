@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import resourceRoutes from "./routes/resources.js";
 import { connectDB } from "./config/db.js";
+import { startReminderSchedule } from "./services/reminders.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -37,6 +38,7 @@ async function start() {
     server = app.listen(PORT, () => {
       console.log(`CloudJanitor server running on port ${PORT}`);
     });
+    startReminderSchedule();
   } catch (err) {
     console.error("Failed to start server:", err.message);
     process.exit(1);

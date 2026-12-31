@@ -1,4 +1,5 @@
 const VALID_TYPES = ["Server", "Database", "Storage", "Other"];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function startOfDay(date) {
   const d = new Date(date);
@@ -37,13 +38,20 @@ export function computeWaste(daysOverdue, dailyCost) {
 
 /**
  * Validate a resource payload. Returns { error } or { data } with normalized fields.
- * removedAt is intentionally not accepted from the client.
+ * removedAt and lastReminderAt are intentionally not accepted from the client.
  */
-export function validateResource(payload, isUpdate = false) {
+export function validateResource(payload, options = false) {
+  const isUpdate = typeof options === "boolean" ? options : Boolean(options?.isUpdate);
+  const requireOwnerEmail =
+    typeof options === "object" && options !== null && "requireOwnerEmail" in options
+      ? Boolean(options.requireOwnerEmail)
+      : !isUpdate;
+
   const errors = {};
 
   const name = String(payload.name ?? "").trim();
   const owner = String(payload.owner ?? "").trim();
+  const ownerEmail = String(payload.ownerEmail ?? "").trim().toLowerCase();
   const type = payload.type;
   const dailyCost =
     String(payload.dailyCost ?? "").trim() === "" ? NaN : Number(payload.dailyCost);
@@ -56,6 +64,12 @@ export function validateResource(payload, isUpdate = false) {
 
   if (!owner) errors.owner = "Owner is required.";
   else if (owner.length > 60) errors.owner = "Owner must be at most 60 characters.";
+
+  if (!ownerEmail) {
+    if (requireOwnerEmail) errors.ownerEmail = "Owner email is required.";
+  } else if (!EMAIL_REGEX.test(ownerEmail)) {
+    errors.ownerEmail = "A valid owner email is required.";
+  }
 
   if (!VALID_TYPES.includes(type)) {
     errors.type = "Type must be Server, Database, Storage or Other.";
@@ -77,6 +91,7 @@ export function validateResource(payload, isUpdate = false) {
     data: {
       name,
       owner,
+      ownerEmail,
       type,
       dailyCost,
       expiresOn,
@@ -84,4 +99,4 @@ export function validateResource(payload, isUpdate = false) {
   };
 }
 
-export { VALID_TYPES };
+export { VALID_TYPES, EMAIL_REGEX };
