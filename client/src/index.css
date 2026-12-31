@@ -590,3 +590,4 @@ tbody tr:hover {
     justify-content: center;
   }
 }
+th, td { padding: 0.5rem !important; }

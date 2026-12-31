@@ -14,7 +14,7 @@ beforeAll(async () => {
   const httpServer = createServer(app);
   await new Promise((resolve) => httpServer.listen(0, resolve));
   server = httpServer;
-});
+}, 60000);
 
 afterAll(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));

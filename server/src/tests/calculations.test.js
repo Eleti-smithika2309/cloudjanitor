@@ -28,6 +28,12 @@ describe("computeDaysOverdue", () => {
     const removedAt = "2024-01-01";
     expect(computeDaysOverdue(expiresOn, removedAt)).toBe(0);
   });
+
+  it("counts one day when removed just after midnight the next day", () => {
+    const expiresOn = new Date(2024, 0, 1, 23, 59);
+    const removedAt = new Date(2024, 0, 2, 0, 1);
+    expect(computeDaysOverdue(expiresOn, removedAt)).toBe(1);
+  });
 });
 
 describe("computeState", () => {

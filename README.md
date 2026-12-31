@@ -1,154 +1,145 @@
 # CloudJanitor
 
-CloudJanitor is a full-stack MERN application that helps teams track temporary cloud servers and databases so they don't get forgotten and keep costing money. Users can register resources with an owner, daily cost, and expiry date, then view overdue resources and estimated waste on a dashboard, search/filter resources, edit or extend expiry dates, mark resources as removed, or delete records.
+CloudJanitor is a full-stack MERN application that helps teams track temporary cloud servers and databases, so they don't get forgotten and keep costing money. Users register resources with an owner, daily cost and expiry date, then see what is overdue and how much money is estimated to be wasted.
 
-## Features and functionality
+## Features
 
-- Add a resource with name, owner, type (Server | Database | Storage | Other), daily cost (INR), and expiry date.
-- Dashboard showing summary counts (total, active, overdue) and estimated waste, plus a list of overdue resources.
-- Search resources by name or owner; filter by status (active / overdue / removed).
-- Edit a resource or extend its expiry date.
-- Mark a resource as removed (sets `removedAt`; excluded from summaries) or delete a record permanently.
-- Validation in both the UI and the server (required fields, max 60 chars, daily cost >= 0, valid dates).
-- `removedAt` cannot be set directly by the client; only the server sets it via the remove endpoint.
-- Desktop- and mobile-friendly UI with loading, empty, and error states.
-- Structured architecture: separate routes, model, calculations service, controllers, and UI components.
+- Add a resource with name, owner, type (Server, Database, Storage, Other), daily cost (INR) and expiry date
+- Dashboard with total, active and overdue counts, estimated waste and a list of overdue resources
+- Search by name or owner, filter by status, and clear filters
+- Edit a resource or extend its expiry date
+- Mark a resource as removed, or delete the record permanently
+- Validation in both the UI and the server
+- Loading, empty and error states
+
+## User workflows
+
+1. Add a temporary resource with its owner, cost and expiry date.
+2. Check the dashboard for overdue resources and estimated waste.
+3. Search or filter to find a resource.
+4. Extend its expiry date if it is still needed.
+5. Mark it removed once it has been deleted in the cloud account.
 
 ## Technologies used
 
-- Client: React 18 + Vite, plain CSS, fetch API
-- Server: Node.js, Express, Mongoose (MongoDB), ES modules, dotenv, cors
-- Testing: Jest (unit + API integration), mongodb-memory-server (separate test DB), supertest
-- Build: Vite production build
+- **Client:** React 18, Vite, plain CSS, Fetch API
+- **Server:** Node.js, Express, Mongoose, dotenv, cors
+- **Database:** MongoDB
+- **Testing:** Jest, Supertest, mongodb-memory-server
 
-## Application architecture and API list
+## Architecture
 
-### Server (`server/`)
-- `src/index.js` — Express app, CORS, JSON body parsing, global error handler, 404, DB connection, server startup
-- `src/config/db.js` — Mongoose connect/disconnect helpers
-- `src/models/Resource.js` — Mongoose schema with virtuals `daysOverdue`, `state`, `waste`
-- `src/services/calculations.js` — `computeDaysOverdue`, `computeState`, `computeWaste`, `validateResource`
-- `src/controllers/resourceController.js` — route handlers
-- `src/routes/resources.js` — API route definitions
-- `src/tests/` — unit and integration tests
+React client → Express API → Mongoose → MongoDB
 
-### Client (`client/`)
-- `src/main.jsx` — entry point
-- `src/App.jsx` — shell with Dashboard / Resources views and add/edit form orchestration
-- `src/components/` — Dashboard, ResourceList, ResourceForm
-- `src/hooks/useResources.js` — data fetching and mutations
-- `src/services/api.js` — fetch wrapper for `/api`
-- `src/utils/calculations.js` — client-side date/currency helpers and validation
-- `src/index.css` — plain CSS, responsive
+**Server (`server/src/`)**
+- `index.js`: Express app, error handling and server startup
+- `config/db.js`: database connection
+- `models/Resource.js`: schema and calculated fields
+- `services/calculations.js`: overdue, waste and validation logic
+- `controllers/`, `routes/`: request handling and API routes
+- `tests/`: unit and integration tests
 
-### API (`GET /api/resources` returns `{ items, summary }`)
+**Client (`client/src/`)**
+- `App.jsx`: Dashboard and Resources views
+- `components/`: Dashboard, ResourceList, ResourceForm
+- `hooks/useResources.js`: data fetching and updates
+- `services/api.js`: API calls
+- `utils/calculations.js`: date, currency and validation helpers
+
+## API
 
 | Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/resources?state=&search=` | List resources with optional state filter and search; returns `{ items, summary }` |
-| POST | `/api/resources` | Create a resource |
+|---|---|---|
+| GET | `/api/resources?state=&search=` | List resources with summary |
+| POST | `/api/resources` | Add a resource |
 | PUT | `/api/resources/:id` | Update a resource |
-| PATCH | `/api/resources/:id/remove` | Mark a resource as removed (sets `removedAt`) |
-| DELETE | `/api/resources/:id` | Delete a resource record |
-
-Summary counts exclude removed items. `state` is one of `active`, `overdue`, `removed`.
+| PATCH | `/api/resources/:id/remove` | Mark as removed |
+| DELETE | `/api/resources/:id` | Delete a record |
 
 ## Setup and installation
 
-Prerequisites: Node.js >= 18 and MongoDB (for the server). A `.env` file is required for the server.
+Requirements: Node.js (current LTS) and MongoDB (local or Atlas).
 
-1. Copy the server env example and edit as needed:
-   ```
-   cp server/.env.example server/.env
-   ```
-2. Install server dependencies:
-   ```
-   cd server && npm install
-   ```
-3. Install client dependencies:
-   ```
-   cd ../client && npm install
-   ```
-
-## How to run and test
-
-### Run the server
-```
+```bash
 cd server
-npm start        # port 5000
-npm run dev      # watch mode
+npm install
+cd ../client
+npm install
 ```
 
-### Run the client
+Copy `server/.env.example` to `server/.env` and set `MONGODB_URI`.
+
+## How to run
+
+Start the server:
+
+```bash
+cd server
+npm start
 ```
+
+In a second terminal, start the client:
+
+```bash
 cd client
-npm run dev          # Vite dev server on port 5173, proxies /api to :5000
-npm run build    # production build
-npm run preview  # preview production build
+npm run dev
 ```
 
-### Run tests (server)
-```
+Open http://localhost:5173.
+
+## Testing
+
+```bash
 cd server
 npm test
 ```
-Runs unit tests for calculations/validation and API integration tests on a separate in-memory test database (mongodb-memory-server).
 
-### Run the client build
-```
-cd client
-npm run build
-```
+40 unit and API integration tests run against a temporary in-memory MongoDB. The first run may need internet to download it.
 
-## Screenshot / demo placeholders
+Build the client with `npm run build` in `client/`.
 
-- Dashboard screenshot: `docs/screenshots/dashboard.png` (placeholder — not included)
-- Resources list screenshot: `docs/screenshots/resources.png` (placeholder — not included)
+## Screenshots
 
-## AI development experience: how I used Code0
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
 
-Code0 was not used to build this project. This application was built directly by the assistant (opencode) from the provided specification. The Code0 task table below is intentionally left empty for you to fill in.
+### Resources
+![Resources](screenshots/resources.png)
 
-| # | Activity | How it helped | What I verified | Outcome |
-|---|----------|---------------|-----------------|---------|
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
+## AI disclosure
+
+I also used Claude and OpenCode to generate and fix much of the code.
+
+## AI development experience: Code0
+
+I used the Code0 VS Code extension (`frigga.code0`) to understand, review, improve and test parts of the application.
+
+| Task | How Code0 helped | What I verified | Outcome |
+|---|---|---|---|
+| Traced the calculation logic | Explained the overdue, state and waste calculations and found duplicated logic in `Resource.js` | Compared `Resource.js` with `calculations.js` | Understood the logic and identified a refactoring target |
+| Reviewed `useResources.js` | Explained error handling, loading state and protection against outdated responses | Checked the hook, form and list components | Understood how data and errors move through the UI |
+| Added "Clear filters" | Implemented the button in `App.jsx` | Ran the build and tested it in the browser | Filters can be reset in one click |
+| Added a date boundary test | Suggested a test for crossing midnight | Ran `npm test` (40 of 40 passed) | Better coverage of date calculations |
 
 ## Bugs found and fixed
 
-During development the following real issues were encountered and fixed:
-
-1. `date-fns` was referenced but not installed → replaced with native `Date` in both server and client calculation modules.
-2. Jest's `.bin/jest` shell script cannot be executed directly by `node` on Windows → test script now invokes `node_modules/jest/bin/jest.js` with `--experimental-vm-modules`.
-3. `server/src/index.js` auto-started on import and called `process.exit(1)` when MongoDB was unavailable, breaking test imports → startup is now guarded to direct execution only (`npm start`).
-4. Integration test used fixed calendar dates (2024/2025) that are all in the past relative to the current date, making every resource overdue → test data now uses dynamic dates relative to `Date.now()`.
-5. Client JSX inline styles used unquoted unit values (e.g. `marginTop: 1.5rem`) causing esbuild transform failures → changed to string values (`"1.5rem"`).
-6. Component and hook import paths in `client/src/App.jsx` pointed to the wrong directories → corrected to `./components/...` and `./hooks/...`.
-
-7. The dashboard showed zero waste because the list query skipped calculated fields.
+1. `date-fns` was used but not installed. Replaced it with native `Date`.
+2. Jest did not run directly on Windows. Updated the test script.
+3. Importing the server started it and broke tests. Startup now runs only with `npm start`.
+4. Tests used past dates. They now use dates relative to today.
+5. Invalid inline style values broke the client build.
+6. Incorrect import paths in `App.jsx`.
+7. The dashboard showed zero waste.
 8. Search and status filter were missing from the UI.
-9. `.env` was not loaded.
+9. The `.env` file was not loaded.
 10. Special characters in search caused a database error.
-11. Editing could shift the expiry time; the form now uses a date only.
-12. An item could show as overdue on its expiry day, and an empty daily cost was accepted.
+11. Editing could shift the expiry time.
+12. Items showed as overdue on their expiry day, and an empty cost was accepted.
 
 ## Known limitations
 
-- Requires a running MongoDB instance; the server will fail to start without one (see `server/.env.example` for the URI).
-- No authentication or authorization — any caller can create/update/remove/delete resources.
-- Date-based overdue calculations rely on server/system time.
-- The client shows a generic error state if the server is down; it does not automatically retry.
-- `removedAt` is write-protected on the server but the client has no dedicated "extend expiry" workflow separate from the full edit form.
-
-## Verification
-
-- Server unit + integration tests: 39 passed (`npm test` in `server/`)
-- Client production build: succeeds (`npm run build` in `client/`)
-
-## How to run the app
-
-1. Start MongoDB locally (or set `MONGODB_URI` in `server/.env` to a remote instance).
-2. `cd server && npm start`
-3. `cd client && npm run dev`
-4. Open `http://localhost:5173`
+- No login or user roles
+- No connection to real cloud providers; details are entered by hand
+- Overdue calculations depend on system time
+- No automatic retry if the server is down
+- No separate "extend" button; expiry is extended through the edit form

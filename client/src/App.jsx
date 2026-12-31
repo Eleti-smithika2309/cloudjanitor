@@ -103,6 +103,16 @@ export default function App() {
               <option value="overdue">Overdue</option>
               <option value="removed">Removed</option>
             </select>
+            <button
+              className="btn btn-outline"
+              onClick={() => {
+                setSearch("");
+                setStatus("");
+              }}
+              disabled={!search && !status}
+            >
+              Clear filters
+            </button>
           </div>
           <ResourceList
             items={items}
